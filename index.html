@@ -607,14 +607,14 @@
         </script>
         <script>
         // Arka plan müziği (video/arka-muzik.m4a): çok hafif piyano ve fon, seyrek kuş sesi. Sürekli başa dönerek çalar, düğmesi yoktur.
-        // Tarayıcılar dokunmadan ses çalınmasına izin vermez: ilk dokunuş, tık ya da tuşta yumuşakça başlar.
+        // Tarayıcılar dokunmadan ses çalınmasına izin vermez: dosya sayfa açılırken indirilip hazırlanır, ilk dokunuş, tık ya da tuşta beklemeden başlar.
         // Yalnızca video ekrandayken çalar: aşağı inince ya da sekme/uygulama değişince yavaşça susar, videoya dönünce kaldığı yerden sürer. Veri tasarrufu açıksa hiç yüklenmez.
         // Kaynak: "First Light Particles" (Yoiyami, opengameart.org, CC0) ve "Birdsong mild sunny day" (stephan, pdsounds.org, kamu malı).
         (function () {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC || (navigator.connection || {}).saveData) return;
-            var SES = .5, PAY = .5, UZUN = 133; // dosyanın başında ve sonunda yarım saniyelik pay var, döngü ek yeri duyulmaz
-            var ctx, gain, src, yukleniyor = false, izin = false, gorunur = true, susTimer, layer = document.getElementById('heroVideoLayer');
+            var SES = .5, PAY = .5, UZUN = 133, GIRIS = 3; // dosyanın başında ve sonunda yarım saniyelik pay var, döngü ek yeri duyulmaz. Kaydın ilk saniyeleri sessize yakın: ilk çalış GIRIS saniyesinden başlar
+            var ctx, gain, src, yukleniyor = false, izin = false, ilk = true, gorunur = true, susTimer, layer = document.getElementById('heroVideoLayer');
             try { localStorage.removeItem('bahce_sesi'); } catch (e) {} // eski düğmeden kalan kayıt
             try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} // iPhone: çalan müziği kesmez
             try { ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); } catch (e) { return; }
@@ -625,7 +625,7 @@
                     .then(function (d) { return new Promise(function (ok, no) { ctx.decodeAudioData(d, ok, no); }); })
                     .then(function (buf) {
                         src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = PAY; src.loopEnd = PAY + UZUN;
-                        src.connect(gain); src.start(0, PAY); ayarla();
+                        src.connect(gain); src.start(0, GIRIS); ayarla();
                     }).catch(function () { yukleniyor = false; }); // olmazsa sonraki dokunuşta yeniden dener
             }
             function kis(hedef, sn) { var g = gain.gain, t = ctx.currentTime, v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); g.linearRampToValueAtTime(hedef, t + sn); }
@@ -633,7 +633,7 @@
             function ayarla() {
                 if (!izin) return;
                 clearTimeout(susTimer);
-                if (gorunur && !document.hidden) { devam(); if (src) kis(SES, 2); else yukle(); }
+                if (gorunur && !document.hidden) { devam(); if (src) { kis(SES, ilk ? .4 : 1); ilk = false; } else yukle(); }
                 else { kis(0, 1.2); susTimer = setTimeout(function () { ctx.suspend(); }, document.hidden ? 0 : 1300); }
             }
             function dokun() {
@@ -641,7 +641,7 @@
                 if (!izin) { izin = true; devam(); ayarla(); }
                 else if (gorunur && !document.hidden && (!src || ctx.state !== 'running')) ayarla();
             }
-            ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (o) { window.addEventListener(o, dokun, { capture: true, passive: true }); });
+            ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (o) { window.addEventListener(o, dokun, { capture: true, passive: true }); });
             document.addEventListener('visibilitychange', ayarla);
             // Video, ekranın üst dörtte birinden yukarı çıkınca "ekrandan gitti" sayılır
             if (layer && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
@@ -650,6 +650,7 @@
             // Tarayıcı izin veriyorsa hiç beklemeden başlar
             function kendi() { if (ctx.state === 'running' && !izin) { izin = true; ayarla(); } }
             ctx.onstatechange = kendi; kendi();
+            yukle();
             window.__muzik = function () { return { ses: gain.gain.value, durum: ctx.state, sn: ctx.currentTime, dongu: !!(src && src.loop), yuklu: !!src }; };
         })();
         </script>
