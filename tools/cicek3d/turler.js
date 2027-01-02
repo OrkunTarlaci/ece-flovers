@@ -1,5 +1,3 @@
-// Genişletilmiş çiçek türleri: tek başlılar, salkımlar, kümeler, dallar, yapraklar ve özel şekiller.
-// Her satır bir "çizim türü"dür; renkler çiçeğin ana (c.color) ve orta (c.center) renginden gelir.
 import * as T from './three.js';
 import {G,lerp,cl,ss,rnd,mix,sat,mat4,alongM,mul} from './motor.js';
 import {sahne,TUR,EK,YES,YESK,SAP,GA,PI,oval,kasik,beyaz,canak,gobek,halka,yaprak,yaprakP,zambak,orkide,karanfil,sakayik,gul} from './cicekler.js';
@@ -9,8 +7,6 @@ const P={dil:kasik(.45,.2),yuvar:kasik(.28,.42),genis:kasik(.34,.52),sivri:v=>Ma
 const KALP=u=>1-.15*Math.exp(-u*u*13)-.05*u*u,DIS=u=>1-.05*Math.abs(Math.sin(u*8)),SACAK=u=>1-.16*Math.abs(Math.sin(u*9.4))-.05*u*u,DUZ=null;
 const m4=(...a)=>mat4(...a),egik=(M,a)=>mul(M,new T.Matrix4().makeRotationX(a));
 
-/* ================= TEK BAŞLILAR ================= */
-// halkalar: n adet, L boy, w en, o açılma açısı, r taban yarıçapı, y taban yüksekliği, r_ renk, p biçim
 const H=(n,L,w,o,x={})=>({n,len:L,wid:w,open:o,r:.12,y:-.03,prof:P.dil,...x});
 const kat=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1||1),i));
 function tek(s){return(g,M,o,c)=>{
@@ -18,11 +14,9 @@ function tek(s){return(g,M,o,c)=>{
   (s.m||[]).forEach(m=>m(g,M,o,c));
   if(s.ck!==0)canak(g,M,s.ckn||5,s.ckl||.42,.14,lerp(.3,1.7,ss(.1,1,o)),1,o)}}
 const mG=(R,h,n,sz,k)=>(g,M,o,c)=>gobek(g,M,R*lerp(.55,1,o),h,n,k(c),sz);
-// erkek organ demeti
 const mE=(n,L,yay,k,{r=.09,sz=.03,y=0,kal=.007}={})=>(g,M,o,c)=>{const[a,b]=k(c),d=ss(.2,.9,o);if(d<.02)return;for(let i=0;i<n;i++){const A=i*GA,q=Math.sqrt((i+.5)/n),e=yay*q*(.85+.3*rnd(i)),l=L*(.8+.35*rnd(i+5))*lerp(.4,1,d),R=r*q;
   const p=[Math.cos(A)*(R+Math.sin(e)*l),y+Math.cos(e)*l,Math.sin(A)*(R+Math.sin(e)*l)];g.tube([[Math.cos(A)*R,y-.03,Math.sin(A)*R],[Math.cos(A)*(R+Math.sin(e)*l*.4),y+Math.cos(e)*l*.6,Math.sin(A)*(R+Math.sin(e)*l*.4)],p],kal,{a},M,4,5);g.ball(p,sz*lerp(.5,1,d),{a:b,b:mix(b,W,.2),fuzz:.4},M,6,5)}};
 const mT=(R,h,k,n=0)=>(g,M,o,c)=>{const[a,b]=k(c);g.ball([0,h*.5,0],R*lerp(.6,1,o),{a:b,b:a,gloss:.3},M,14,10,h/R*.6);for(let i=0;i<n;i++){const A=i*2*PI/n;g.tube([[0,h*1.05,0],[Math.cos(A)*R*.6,h*1.08,Math.sin(A)*R*.6],[Math.cos(A)*R*1.05,h*.98,Math.sin(A)*R*1.05]],.012,{a:b},M,5,5)}};
-// huni / çan yüzeyi: +Y ağzın baktığı yön
 function can(g,M,o,k){const d=lerp(.4,1,o),n=k.lob||5,R=k.R||.42,L=k.L||1,ag=(k.ag??.35)*o,de=k.de??.12,g0=k.g0??.22;
   g.grid(n*6,16,(u,v)=>{const A=u*PI,l=Math.abs(Math.cos(A*n/2)),s=ss(.68,1,v);let r=R*d*(g0+(1-g0)*Math.pow(ss(0,k.do||.55,v),.8)*(1-(k.bog||0)*ss(.55,.85,v)))+ag*Math.pow(v,k.us||6)*(1-.25*(1-l)*s);r+=(k.ruf||0)*s*Math.sin(A*n*2+1)*o;
     const y=L*v*lerp(.75,1,o)-de*(1-l)*s-(k.don||0)*o*Math.pow(v,10);return[r*Math.cos(A),y,r*Math.sin(A)]},{a:k.a,b:k.b,vein:k.vein??.4,trans:.65,gloss:k.gl??.15,spot:k.spot||0,seed:k.sd||1},M)}
@@ -99,7 +93,6 @@ TF('strelitzia',(g,M,o,c)=>{const S={a:'#5E8B45',b:mix('#5E8B45','#C2304A',.55),
 TF('celosia',(g,M,o,c)=>{const d=lerp(.35,1,o);for(let k=0;k<3;k++)g.grid(190,20,(u,v)=>{const x=u*.92*d*(1-.16*k),e=1-Math.pow(Math.abs(u),2.4)*.55;const am=(.03+.12*v*v)*d;return[x*lerp(.32,1,Math.pow(v,.8)),-.72+1.32*v*e*(1-.08*k)*lerp(.7,1,o)+.022*Math.sin(u*26+k*2+1)*v+.02*Math.sin(u*9+k)*v,(k-1)*.15*v+am*Math.sin(u*17+k*2)+.03*v*Math.sin(u*41+k*3)+.10*Math.pow(v,8)*Math.cos(u*17+k*2)]},{a:mix(c.color,'#C9B45A',.35),b:mix(c.color,c.center,.12*k),vein:.7,trans:.45,gloss:.05,fuzz:.55},M)},{yap:'ball',eg:.35,s:1.06,dy:.1,hs:1.14,heg:.45,by:-.72,kal:.06});
 TF('yildizsus',(g,M,o,c)=>tek({h:[H(5,.96,.34,1.4,{r:.08,prof:P.sivri,cup:.5,nu:14,nv:20,vein:.8,k:c=>[mix(c.color,c.center,.25),c.color]})],m:[(g,M,o,c)=>{for(let i=0;i<5;i++){const a=i*.4*PI;g.petal({len:.34*o,wid:.10,r0:.03,y0:.02,open:.95,curve:-.3,cup:1,yaw:a,seed:i,prof:P.genis,mat:{a:W,b:c.center,trans:.6},nu:8,nv:10},M)}g.ball([0,.12,0],.08,{a:c.center,b:mix(c.center,W,.4)},M,10,8)}]})(g,M,o,c),{yap:'ball',kal:.03});
 
-/* ================= MİNİK ÇİÇEKLER (salkım, küme ve dallarda) ================= */
 function mini(g,M,o,c,k,i=0){const[a,b0]=(k.k||CM(.35))(c,i),b=mix(b0,a,.25*rnd(i+3));const mt={a,b,vein:k.vein??.3,trans:.6,gloss:k.gl??.1};
   if(OZELMINI[k.t]){OZELMINI[k.t](g,M,o,c,i);return}
   if(k.t==='top'){g.ball([0,.5,0],.5*lerp(.55,1,o),{...mt,fuzz:k.fz??.5},M,k.d||10,k.d?8:7,k.sq||1);return}
@@ -115,8 +108,6 @@ function mini(g,M,o,c,k,i=0){const[a,b0]=(k.k||CM(.35))(c,i),b=mix(b0,a,.25*rnd(
   if(k.er&&o>.3)for(let j=0;j<k.er;j++){const A=j*2*PI/k.er+i,L=(k.el||.75)*o;g.tube([[0,k.boru||0,0],[Math.cos(A)*L*.35,(k.boru||0)+L*.8,Math.sin(A)*L*.35]],.014,{a:mix(a,W,.5)},M,4,4);g.ball([Math.cos(A)*L*.35,(k.boru||0)+L*.8,Math.sin(A)*L*.35],.05,{a:c.center,b:mix(c.center,'#F8D24A',.4)},M,5,4)}}
 const Y5=(x={})=>({t:'y',n:5,...x});
 
-/* ================= SALKIMLAR ================= */
-// s: n adet, sz boy, e0/e1 sapla açı (alt/üst), uc: uçtaki ölçek, r: saptan uzaklık, y0: salkımın başladığı yer, k: minik çiçek, tz: açmayan uç payı
 function salkim(s){return(g,c,t,_,bas)=>{const L=s.saplar||[[0,1,0]];
   L.forEach(([dx,ol,z],si)=>{const gec=si*.05,uz=ss(gec,.58+gec,t),tb=bas?-1.3:-2.2,ust=(bas?.98:1.0)*lerp(1,ol,.55)-(1-ol)*.9,top=lerp(tb+.35,ust,uz),kv=s.kav||0,X=dx*uz;
     const pts=kv?[[0,tb,0],[-.10,lerp(tb,top,.42),0],[lerp(0,-.05,uz)+X*.6,lerp(tb,top,.78),z],[X+kv*.55*uz,top,z+.05],[X+kv*uz,top-(s.sark||.18)*uz,z+.1]]:[[0,tb,0],[.05+X*.25,lerp(tb,top,.4),-.03],[X*.7,lerp(tb,top,.75),z],[X,top,z]];
@@ -179,8 +170,6 @@ S1('dendrobyum',{kav:.70,sark:.12,n:11,sz:.38,uc:.35,e0:1.3,e1:.8,yon:PI/2,ya:.7
 S1('sigirkuyrugu',{n:80,sz:.17,uc:.35,e0:1.45,e1:.5,r:.06,y0:.34,yb:.03,yap:'genis',k:Y5({L:.95,w:.44,g:.2,nu:5,nv:6,k:CM(.2)})});
 S1('nane',{saplar:[[0,1,0],[-.5,.84,.1],[.5,.8,.1]],n:60,sz:.15,uc:.5,e0:1.4,e1:.6,ga:PI/3+.02,r:.05,y0:.50,yb:.16,k:{t:'agiz',k:c=>[mix(c.color,c.center,.5),c.color]}});
 S1('kargadelen',{kav:.95,sark:.12,n:14,sz:.40,uc:.25,e0:1.15,e1:.4,yon:0,ya:.45,yuk:.45,r:.04,y0:.52,yb:.34,kar:.1,yap:'serit',yw:.08,kal:.026,k:{n:6,L:.85,w:.20,o:.75,cu:.55,boru:.4,bk:.1,p:P.sivri,er:3,el:.9,g:.07,nu:7,nv:10,k:c=>[c.center,c.color]}});
-/* ================= KÜMELER (şemsiye, küre, tabla) ================= */
-// s: n, sz, kap(0-2 küre payı), yas: basıklık, R: yarıçap, sap: çiçek sapçığı, k
 function kume(s){return(g,c,t,_,bas)=>{const L=s.saplar&&!bas?s.saplar:[[0,0,0,1]];const uz=ss(0,.58,t),tb=-2.2;
   L.forEach(([x,y,z,ol],si)=>{const R=(s.R||.9)*(bas?1.08:.92)*ol,cx=x*uz,cy=bas?(s.cy??-.05):lerp(tb+.35,(s.cy??0)+y,uz),EG=(s.eg??.45)*(bas?1.1:1),by=lerp(.14,1,ss(.06,.66,t));
     const M0=mul(m4([cx,cy,z*uz],EG,.3+si,0,1),m4([0,0,0]));const kok=new T.Vector3(0,s.sap?-R*(s.derin??0):-R*(s.yas||1)*.3,0).applyMatrix4(M0);
@@ -224,9 +213,7 @@ K1('bruniya',{saplar:[[0,.2,0,1],[-.60,-.1,.1,.86],[.62,-.18,.1,.84],[0,-.6,.4,.
 K1('kokarot',{n:46,sz:.30,kap:1.2,R:.62,sap:1,yap:'uzun',k:{n:4,L:.95,w:.17,o:1.2,cu:.4,p:P.dil,er:6,el:1.9,g:.08,nu:5,nv:9,k:CM(.2)}});
 K1('ipekotu',{n:60,sz:.21,kap:1.15,R:.74,yas:.85,cy:-.1,sap:c=>mix(c.color,'#8DB36F',.5),yap:'uzun',k:Y5({L:.9,w:.27,o:2.1,cu:.2,p:P.dil,g:.0,kt:1,er:5,el:.55,k:CM(.15)})});
 
-/* ================= DALLAR ================= */
 const DALLAR=[[[0,-2.3,0],[-.10,-.75,.05],[-.02,.15,0],[.12,.92,.05]],[[-.04,-1.75,0],[-.35,-.5,.12],[-.62,.05,.15],[-.82,.60,.12]],[[-.03,-1.55,0],[.30,-.45,.12],[.60,-.05,.15],[.86,.38,.1]]];
-// s.yr: yaprak {L,w,p,a,b,o,n,kar}, s.ci: çiçek {n(düğümdeki), sz, sp, k, adim}
 function dal(s){return(g,c,t,_,bas)=>{const tb=bas?-1.25:-2.3,F=bas?.62:1,OD=s.yes?{a:'#5E8B45',b:'#86AE6C'}:{a:s.oa||'#5E4330',b:s.ob||'#8A6B4A',vein:.7};
   DALLAR.forEach((d0,k)=>{const d=d0.map(p=>[p[0]*(s.en||1),bas?Math.max(tb+(k?.25:0),lerp(p[1],p[1]*F+.10,.999)):p[1],p[2]]);const u=ss(.08*k,.62+.08*k,t),f=d.map(p=>[lerp(d[0][0],p[0],u),lerp(lerp(tb,d[0][1],ss(.05,.4,t)),p[1],u),lerp(d[0][2],p[2],u)]);const e=g.tube(f,v=>(s.kal||.032)*(1-.6*v),OD,null,8,26);
     const n=(s.dg||9)-(k?2:0);
@@ -258,7 +245,6 @@ D1('mersin',{dg:19,yes:1,kal:.022,v0:.2,yr:{L:.34,w:.24,n:2,dz:1,o:.8,gl:.6,a:c=
 D1('cobanpuskulu',{dg:9,ci:{n:4,sz:.15,sp:.15,k:{t:'top',fz:0,gl:1,d:12,k:()=>['#8E1626','#E0303F']}},yr:{L:.52,w:.27,n:2,gl:1,a:c=>c.center,b:c=>c.color,ruf:.09,nu:14,nv:26,p:v=>yaprakP(v)*(1+.35*Math.sin(v*24))}});
 D1('cam',{dg:19,kal:.034,v0:.12,yr:{L:.52,w:.018,n:9,o:.75,nu:3,nv:5,p:P.igne,a:c=>c.center,b:c=>c.color}});
 D1('sedir',{dg:15,yes:1,kal:.022,v0:.15,yr:{L:.62,w:.20,n:2,dz:1,o:.7,nu:12,nv:34,a:c=>c.center,b:c=>c.color,p:v=>yaprakP(v)*(.45+.55*Math.abs(Math.sin(v*38)))}});
-// çatallanan ince dal bulutu (bebek nefesi, limonyum...)
 function catal(s){return(g,c,t,_,bas)=>{const tb=bas?-1.25:-2.2,O=bas?-.85:-1.15,u=ss(0,.6,t);const OD={a:s.sr||'#7FA06F',b:'#9DBE8A'};g.tube([[.03,tb,0],[.05,lerp(tb,O,.5),0],[0,lerp(tb+.1,O,u),0]],.028,OD,null,7,10);
   const N=s.n||150;for(let b=0;b<9;b++){const A=b*GA,E=(b?.30+.42*rnd(b):0.05),L=(b?.80+.50*rnd(b+3)+.35*(1-rnd(b)):1.55)*u,p1=[Math.sin(E)*Math.cos(A)*L,O+Math.cos(E)*L,Math.sin(E)*Math.sin(A)*L*.7],y0=lerp(tb+.1,O,u);p1[1]=lerp(y0,p1[1],u);g.tube([[0,y0,0],[p1[0]*.4,lerp(y0,p1[1],.55),p1[2]*.4],p1],.013,OD,null,5,8);
     for(let j=0;j<N/9;j++){const i=b*31+j,f=.38+.62*rnd(i),B=i*GA,R=(.18+.42*rnd(i+5))*u,o=ss(.35+.3*rnd(i+8),.7+.3*rnd(i+8),t),q=[lerp(0,p1[0],f),lerp(y0,p1[1],f),lerp(0,p1[2],f)],p=[q[0]+Math.cos(B)*R,q[1]+.35*R+.22*rnd(i+2)*u,q[2]+Math.sin(B)*R*.8];
@@ -271,7 +257,6 @@ EK.unutmabeni=catal({n:130,sz:.145,k:Y5({L:.9,w:.5,o:1.42,g:.2,nu:6,nv:7,k:C})})
 EK.kucukpapatya=catal({n:62,sz:.25,k:{n:13,L:.95,w:.15,o:1.45,g:.36,p:P.dil,nu:4,nv:7,k:CM(.05)}});
 EK.gaura=catal({n:70,sz:.22,k:{n:4,L:1,w:.36,o:1.2,cu:.2,er:6,el:1.2,g:.06,k:MC}});
 
-/* ================= TÜY VE YAPRAKLAR ================= */
 EK.pampas=(g,c,t,_,bas)=>{const tb=bas?-1.3:-2.2;[[0,1,0],[-.42,.86,.1],[.42,.82,.12]].forEach(([dx,ol,z],si)=>{const u=ss(.04*si,.6+.04*si,t),o=ss(.25+.04*si,1,t),top=lerp(tb+.3,1.0*ol-(1-ol)*.6,u),X=dx*u,e=g.tube([[0,tb,0],[X*.3,lerp(tb,top,.45),z*.3],[X*.8,lerp(tb,top,.8),z],[X*1.15+.06,top,z]],.020,{a:'#C9B07A',b:'#D9C49A'},null,6,26);
   const N=360;for(let i=0;i<N;i++){const q=i/N,v=lerp(bas?.18:.46,1,q),p=e.getPoint(v),A=i*GA,E=lerp(.62,.20,q)*lerp(.3,1,o),L=lerp(.60,.34,q)*lerp(.4,1,o)*(.7+.5*rnd(i))*lerp(.55,1,Math.min(1,q*6+.2)),D=[Math.sin(E)*Math.cos(A),Math.cos(E),Math.sin(E)*Math.sin(A)];
     g.petal({len:1,wid:.05,r0:0,y0:0,open:0,curve:.7*o,cup:.8,yaw:0,seed:i,prof:v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.02,.99),.8)),.6)*(.6+.4*Math.sin(v*50)),mat:{a:mix(c.center,c.color,.4),b:mix(c.color,W,.25*rnd(i)),vein:.2,trans:.75,gloss:.05,fuzz:.3},nu:2,nv:12},alongM([p.x,p.y,p.z],D,L,-A))}});
@@ -287,17 +272,14 @@ EK.monstera=(g,c,t,_,bas)=>{const tb=bas?-1.3:-2.2;[[0,.10,0,.95],[-.60,-.62,.2,
 EK.heliconia=(g,c,t,_,bas)=>{const tb=bas?-1.25:-2.2,u=ss(0,.6,t),top=lerp(tb+.3,1.0,u),e=g.tube([[0,tb,0],[.05,lerp(tb,top,.5),0],[0,top,0]],.045,SAP,null,9,24);for(let i=0;i<8;i++){const q=i/7,v=lerp(bas?.18:.44,.96,q),p=e.getPoint(v),s=i%2?1:-1,o=ss(.25+.35*q,.7+.3*q,t),L=lerp(.98,.38,q)*lerp(.2,1,o);if(o<.01)continue;
   const M=mul(m4([p.x,p.y,p.z]),new T.Matrix4().makeRotationZ(-s*lerp(.15,lerp(1.15,.45,q),o)));g.grid(14,20,(U,V)=>{const w=.20*Math.pow(Math.sin(PI*Math.pow(cl(V,.001,.999),.42)),.8)*(1-.3*V);return[s*(-Math.abs(U)*w*1.3+w*.8),V*L,U*w*.75]},{a:mix(c.color,c.center,.0),b:c.color,vein:.35,trans:.3,gloss:.7},M);g.grid(4,20,(U,V)=>{const w=.20*Math.pow(Math.sin(PI*Math.pow(cl(V,.001,.999),.42)),.8)*(1-.3*V);return[s*(-w*.5)+U*.012,V*L*1.01,(U>0?1:-1)*w*.76]},{a:c.center,b:c.center,gloss:.6},M)}
   if(!bas)for(const[y,l]of[[2.9,2.0],[.3,1.8],[1.6,1.3]])yaprak(g,[0,tb,0],y,ss(.05,.5,t),{len:l,wid:.27,open:.22,curve:.6,cup:.7,mat:{a:'#3C6B38',b:'#7FA85E',vein:.9,trans:.4,gloss:.5}});return{g,view:bas?{at:[0,-.12,0],half:1.24,el:.1}:{at:[0,-.55,0],half:1.66,el:.12}}};
-// sarkan tek çiçekliler: küpe çiçeği, kardelen, ters lale
 function sarkan(s){return(g,c,t,_,bas)=>{const tb=bas?-1.25:-2.2,L=s.L;L.forEach(([x,y,z,ol],i)=>{const u=ss(.05*i,.58+.05*i,t),o=ss(.4+.05*i,1,t),X=x*u,Y=lerp(tb+.4,bas?y*.85:y,u);const e=g.tube([[0,tb,0],[X*.25,lerp(tb,Y,.6),z*.4],[X*.62,Y+.16*u,z],[X*.95,Y+.12*u,z+.08],[X,Y,z+.12]],s.kal||.020,s.sr?{a:s.sr(c)}:SAP,null,7,24);s.f(g,mul(m4([X,Y,z+.12],0,0,0,1),m4([0,0,0],PI-.25,i,0,s.sz*ol*lerp(.25,1,ss(.15,.65,t)))),o,c)});
   if(!bas)(s.yaprak||(()=>{}))(g,t,tb);return{g,view:bas?{at:[0,-.12,0],half:1.24,el:.05}:{at:[0,-.55,0],half:1.66,el:.08}}}}
 EK.kupe=sarkan({L:[[-.62,.72,.1,1],[.58,.86,.0,1],[.08,.22,.3,1.05]],sz:.92,f:(g,M,o,c)=>{g.tube([[0,0,0],[0,.36,0]],v=>lerp(.05,.095,v),{a:'#7FA85E',b:c.color,gloss:.4},M,9,8);for(let i=0;i<4;i++)g.petal({len:.82,wid:.17,r0:.08,y0:.32,open:lerp(.05,1.45,o),curve:lerp(-.1,.75,o),cup:.9,yaw:i*PI/2,seed:i,prof:P.sivri,mat:{a:c.color,b:c.color,vein:.4,trans:.5,gloss:.45},nu:9,nv:16},M);for(let i=0;i<4;i++)g.wrap({len:.55,y0:.34,yaw:i*PI/2+.6,half:.95,spiral:.04,r0:.05,th:v=>lerp(.9,.12,ss(0,.4,v))+.35*o*v*v,round:.2,ruf:.02,seed:i,nu:14,nv:14,mat:{a:mix(c.center,c.color,.25),b:c.center,vein:.6,trans:.65,gloss:.15}},M);for(let i=0;i<7;i++){const A=i*.9,l=i?1.15:1.45;g.tube([[0,.4,0],[.05*Math.cos(A),.9*o+.2,.05*Math.sin(A)],[.10*Math.cos(A)*(i?1:0),lerp(.6,l,o),.10*Math.sin(A)*(i?1:0)]],v=>v>.92?.028:.010,{a:mix(c.color,W,.2)},M,5,10)}},yaprak:(g,t,tb)=>{for(let i=0;i<10;i++){const y=i*GA;yaprak(g,[.05*Math.cos(y),lerp(tb,.2,i/10),.05*Math.sin(y)],y,ss(.06+.03*i,.5+.03*i,t),{len:.62,wid:.19,open:.9,curve:.5})}}});
 EK.kardelen=sarkan({L:[[-.55,.62,.1,.95],[.50,.80,0,1],[.10,.12,.3,1]],sz:1.0,kal:.024,f:(g,M,o,c)=>{g.ball([0,.06,0],.10,{a:'#5E8B45',b:'#86AE6C'},M,10,8,1.3);for(let i=0;i<3;i++)g.petal({len:.92,wid:.27,r0:.05,y0:.12,open:lerp(.12,.85,o),curve:lerp(-.3,-.85,o),cup:1.3,yaw:i*2.094,seed:i,prof:P.genis,mat:{a:mix(c.color,c.center,.15),b:c.color,vein:.35,trans:.75,gloss:.15},nu:12,nv:18},M);can(g,mul(M,m4([0,.14,0])),o,{R:.20,L:.46,ag:.04,lob:3,de:.08,g0:.4,a:c.color,b:c.center})},yaprak:(g,t,tb)=>{for(const[y,l]of[[.3,1.6],[2.8,1.5],[1.5,1.2],[4.4,1.1]])yaprak(g,[0,tb,0],y,ss(.05,.5,t),{len:l,wid:.075,open:.15,curve:.5,cup:1,mat:{a:'#4E7F56',b:'#86AE7C',vein:.4,trans:.4}})}});
 EK.terslale=(g,c,t,_,bas)=>{const tb=bas?-1.25:-2.2,u=ss(0,.58,t),Y=lerp(tb+.4,.62,u),o=ss(.4,1,t);g.tube([[0,tb,0],[.04,lerp(tb,Y,.5),0],[0,Y,0]],.05,{a:'#5E4A45',b:'#6E8A4A'},null,9,20);for(let i=0;i<6;i++){const A=i*PI/3,D=[Math.cos(A),0,Math.sin(A)],r=.38*u;g.tube([[0,Y-.02,0],[D[0]*r*.6,Y+.10*u,D[2]*r*.6],[D[0]*r,Y-.02,D[2]*r]],.022,SAP,null,6,8);const M=mul(alongM([D[0]*r,Y-.02,D[2]*r],[D[0]*.22,-1,D[2]*.22]),m4([0,0,0],0,0,0,.72*lerp(.25,1,ss(.15,.65,t))));for(let j=0;j<6;j++)g.petal({len:1,wid:.27,r0:.06,y0:0,open:lerp(.5,.62,o),curve:lerp(-.9,-.55,o),tip:.5*o,cup:1.1,yaw:j*PI/3+i,seed:j,prof:P.genis,mat:{a:mix(c.color,c.center,.55),b:c.color,vein:.8,trans:.6,gloss:.2},nu:10,nv:14},M)}
   for(let i=0;i<14;i++){const y=i*GA;yaprak(g,[0,Y+.05,0],y,ss(.1,.6,t)*u,{len:.85,wid:.055,open:.45+.4*rnd(i),curve:.5,cup:1,mat:{a:'#4E7F3C',b:'#86AE5C',vein:.4,trans:.45,gloss:.4}})}if(!bas)for(let i=0;i<14;i++){const y=i*GA;yaprak(g,[.03,lerp(tb,-.7,i/14),0],y,ss(.05+.02*i,.5+.02*i,t),{len:.75,wid:.065,open:.7,curve:.55})}return{g,view:bas?{at:[0,-.05,0],half:1.24,el:.02}:{at:[0,-.5,0],half:1.68,el:.04}}};
-// kalp çiçeği ve başak taneleri: minik çiçek türleri
 export const OZELMINI={kalp:(g,M,o,c)=>{for(const s of[-1,1])g.ball([s*.17,.36,0],.34*lerp(.6,1,o),{a:mix(c.color,c.center,.2),b:c.color,vein:.3,trans:.5,gloss:.35},M,16,12,1,(x,y,z)=>1-.25*Math.max(0,y)*(1)-.18*Math.abs(z));g.petal({len:.62,wid:.13,r0:.02,y0:.55,open:.02,curve:0,cup:1.4,yaw:0,prof:P.dil,mat:{a:c.center,b:W,trans:.6},nu:8,nv:10},M);for(const s of[0,PI])g.petal({len:.42*o,wid:.10,r0:.06,y0:.62,open:.35,curve:1.6,cup:1,yaw:s,prof:P.dil,mat:{a:c.color,b:mix(c.color,c.center,.3),trans:.6},nu:6,nv:8},M)},
   basak:(g,M,o,c,i)=>{g.ball([0,.6,0],.36,{a:c.center,b:c.color,vein:.6,gloss:.3,trans:.3},M,8,8,2.1);g.tube([[0,1.2,0],[.05,2.4,0],[.12,3.6+rnd(i),0]],v=>.035*(1-v*.8),{a:c.color,b:mix(c.color,W,.2)},M,4,5)}};
 
-// Bukette arkada duran uzun dallar (küme çiçekler ve tek başlılar önde durur)
 export const DALLI=['leaf','lavender','cotton',...Object.keys(EK).filter(k=>k[0]!=='_'&&!KUMELER.has(k)&&!['kupe','kardelen','monstera'].includes(k))];
 window.DALLI=DALLI;window.SEKILLER=[...new Set([...Object.keys(TUR),...Object.keys(EK).filter(k=>k[0]!=='_'),'leaf','lavender','cotton'])];

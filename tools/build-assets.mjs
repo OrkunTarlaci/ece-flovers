@@ -1,7 +1,3 @@
-// Sitenin derlenmiş dosyalarını üretir (npm run build):
-//  - assets/site.css : index.html'de kullanılan Tailwind sınıfları (tarayıcıda Tailwind çalıştırmaya gerek kalmaz)
-//  - assets/icons.js : yalnızca sitede kullanılan Lucide ikonları (tüm ikon kütüphanesi yerine birkaç KB)
-// index.html'e yeni bir Tailwind sınıfı ya da data-lucide ikonu eklenince yeniden çalıştırın (GitHub Actions bunu otomatik yapar).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -47,10 +43,7 @@ const bin = join(root, 'node_modules', 'tailwindcss', 'lib', 'cli.js');
 execFileSync(process.execPath, [bin, '-c', join(root, 'tailwind.config.cjs'), '-i', join(root, 'tools', 'tailwind.css'), '-o', join(root, 'assets', 'site.css'), '--minify'], { stdio: 'inherit', cwd: root });
 console.log('assets/site.css: ' + readFileSync(join(root, 'assets', 'site.css')).length + ' bayt');
 
-// tarayıcı önbelleği: dosya içeriği değişince index.html'deki ?v= damgası da değişir
-// (satır sonları eşitlenir: Windows'ta ve GitHub'da aynı damga çıksın)
 const stamp = f => createHash('sha1').update(readFileSync(join(root, 'assets', f), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
-// yönetim paneli de aynı 3D çiçek listesini kullanır
 const adm = readFileSync(join(root, 'admin.html'), 'utf8');
 const adm2 = adm.replace(/assets\/cicek3d\.js\?v=[\w]*/g, 'assets/cicek3d.js?v=' + stamp('cicek3d.js')).replace(/assets\/cicek-kutuphane\.js\?v=[\w]*/g, 'assets/cicek-kutuphane.js?v=' + stamp('cicek-kutuphane.js'));
 if (adm2 !== adm) writeFileSync(join(root, 'admin.html'), adm2);

@@ -1,7 +1,5 @@
-/* index.html'deki Tailwind sınıflarından assets/site.css üretilir: npm run build */
 module.exports = {
   content: ['./index.html'],
-  /* ürün etiket renkleri urunler.json'dan (yönetim paneli) gelir */
   safelist: ['bg-blush', 'bg-peach', 'bg-lavender', 'bg-sage'],
   theme: {
     extend: {

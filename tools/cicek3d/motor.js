@@ -1,4 +1,3 @@
-// Stüdyo: tek mesh, çok sayıda yumuşak ışık örneği, yarı saydam yaprak
 import * as T from './three.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
@@ -8,7 +7,6 @@ export const mix=(a,b,t)=>'#'+new T.Color(a).convertLinearToSRGB().lerp(new T.Co
 export const sat=(h,s,l=0)=>{const c=new T.Color(h),o={};c.getHSL(o);c.setHSL(o.h,cl(o.s*s),cl(o.l+l));return '#'+c.getHexString()};
 export class G{
   constructor(){this.p=[];this.n=[];this.uv=[];this.a=[];this.b=[];this.q=[];this.s=[];this.i=[]}
-  // fn(u[-1,1],v[0,1]) -> [x,y,z]; mat:{a,b,vein,spot,trans,gloss,fuzz}
   grid(nu,nv,fn,mat,M){
     const base=this.p.length/3,P=[],A=lin(mat.a),B=lin(mat.b||mat.a),sd=mat.seed??base*.013;
     const v3=new T.Vector3();
@@ -21,7 +19,6 @@ export class G{
       this.n.push(x/m,y/m,z/m)}
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=base+j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;this.i.push(a,b,d,a,d,c)}
   }
-  // serbest yaprak: tabandan dışa uzanan, kıvrılan, çukurlaşan
   petal(o,M){
     const N=o.nv||18,len=o.len,r0=o.r0||0,y0=o.y0||0,C=[];let r=r0,y=y0;const S=60;
     const th=v=>(o.open||0)+(o.curve||0)*v+(o.tip||0)*Math.pow(v,o.tipP||4)+(o.th?o.th(v):0);
@@ -37,7 +34,6 @@ export class G{
       if(o.twist)h+=lat*Math.sin(o.twist*v);
       const x=R-Math.cos(t)*h,yy=Y+Math.sin(t)*h;
       return [x*cy-lat*sy,yy,x*sy+lat*cy]},{seed:sd*31+1,uc:1,...o.mat},M)}
-  // saran yaprak (gül/lale): dönel yüzey parçası
   wrap(o,M){
     const S=70,C=[];let r=o.r0||.01,y=o.y0||0;
     for(let k=0;k<=S;k++){const v=k/S,t=o.th(v);C.push([r,y]);r=Math.max(.004,r+Math.sin(t)*o.len/S);y+=Math.cos(t)*o.len/S}
@@ -120,7 +116,6 @@ export class Stüdyo{
       r.setRenderTarget(this.aT);r.render(this.qs,this.qc)});
     const sz=this.sz,F=new Float32Array(sz*sz*4);r.readRenderTargetPixels(this.aT,0,0,sz,sz,F);r.setRenderTarget(null);
     const I=new ImageData(sz,sz),d=I.data,N=L.length;
-    // yumuşak film eğrisi; renk tonunu korur
     for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const s=((sz-1-y)*sz+x)*4,o=(y*sz+x)*4,a=F[s+3]/N;if(a<=.002)continue;
       let c=[F[s]/a,F[s+1]/a,F[s+2]/a].map(v=>v*(view.exp??.56));const m=Math.max(...c,1e-5),k=m<.6?m:.6+.4*(1-Math.exp(-(m-.6)/.4));c=c.map(v=>v*k/m);const Y=.3*c[0]+.59*c[1]+.11*c[2];c=c.map(v=>Math.max(0,Y+(v-Y)*1.06));
       for(let j=0;j<3;j++){const v=cl(c[j]);d[o+j]=255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)}d[o+3]=255*cl(a)}

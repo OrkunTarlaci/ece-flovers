@@ -5,10 +5,8 @@ const YES={a:'#497A3C',b:'#7FAE5B',vein:.9,trans:.45,gloss:.35},YESK={a:'#4C7A3C
 const oval=(p=.8,q=.75)=>v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.0001,.9999),p)),q);
 const kasik=(tb=.25,round=.28)=>v=>lerp(tb,1,ss(0,.62,v))*Math.sqrt(cl(1-Math.pow(cl((v-(1-round))/round),2.2),.0004,1));
 const beyaz=c=>{const k=new T.Color(c);return Math.min(k.r,k.g,k.b)>.82};
-// çanak yaprakları
 function canak(g,M,n,len,wid,open,s,o=1,R=0){for(let i=0;i<n;i++)g.petal({len:len*s,wid:wid*s*(R?lerp(1.9,1,ss(0,.6,o)):1),r0:.03*s,y0:(R?-.13:-.06)*s,open,th:R?(v=>(1-ss(0,.7,o))*(1.30*(1-ss(.26,.66,v))-.34*ss(.4,1,v))):null,curve:.2,cup:.8,yaw:i*2*PI/n+.3,seed:i,prof:v=>Math.pow(1-v,.7)*(.6+.8*v)+.02,mat:YESK,nu:5,nv:9},M)}
 
-/* ---------- GÜL ---------- */
 function gul(g,M,o,c){
   const n=33,w=beyaz(c.color),deep=w?mix(c.center,'#E6D3A0',.5):c.center,uc=c.color;
   for(let i=0;i<n;i++){const q=i/(n-1),oi=o*ss(-.2,.7,q*.7+o*.45),dis=ss(.42,1,q),j=rnd(i),j2=rnd(i+40);
@@ -19,7 +17,6 @@ function gul(g,M,o,c){
       mat:{a:mix(deep,uc,.05+.25*q),b:mix(uc,deep,lerp(.55,0,ss(0,.6,q))),vein:.20,trans:.72,gloss:.09}},M)}
   canak(g,M,5,lerp(.92,.62,ss(.3,1,o)),.15,lerp(.16,1.85,ss(.1,1,o)),1,o,1)}
 
-/* ---------- ŞAKAYIK ---------- */
 function sakayik(g,M,o,c){const n=68;
   for(let i=0;i<n;i++){const q=i/(n-1),dis=ss(.66,.84,q),oi=o*ss(-.2,.7,q*.6+o*.45),j=rnd(i),j2=rnd(i+70);
     const thm=lerp(-.36,lerp(-.10,.50,Math.pow(q,1.5)),oi),len=lerp(.66,1.10,Math.pow(q,.7))*(.95+.10*j);
@@ -29,22 +26,19 @@ function sakayik(g,M,o,c){const n=68;
       mat:{a:mix(c.center,'#E88FA2',.35),b:mix(c.color,c.center,lerp(.55,.0,ss(.1,.85,q))*rnd(i+31)),vein:.22,trans:.78,gloss:.07}},M)}
   canak(g,M,5,lerp(.82,.56,ss(.3,1,o)),.2,lerp(.22,1.75,ss(.1,1,o)),1,o,1)}
 
-/* ---------- LALE ---------- */
 function lale(g,M,o,c){const w=beyaz(c.color);
   for(let k=1;k>=0;k--)for(let i=0;i<3;i++){const y=i*2*PI/3+k*PI/3+.32,oi=o;
     g.wrap({len:1.42+.05*k,r0:.02,y0:-.5,yaw:y,half:lerp(1.12,.98,oi)+.04*k,spiral:k?.02:0,
       th:v=>lerp(1.5,lerp(-.22,.02+.05*(1-k),oi),ss(0,.52,v))-lerp(.34,.12,oi)*ss(.4,.85,v)+oi*.42*ss(.80,1,v),
       round:.36,rp:1.75,point:.05,hp:v=>1-.12*ss(.5,1,v),ruf:.018*oi,rf:3,seed:i+k*3,nu:26,nv:34,
       mat:{a:w?'#E9EBC8':mix(c.center,'#E9C75A',c.color.toUpperCase()==='#FFD166'?0:.22),b:mix(c.color,c.center,.12*k),vein:.26,trans:.6,gloss:.40}},M)}
-  // içteki erkek organlar
   for(let i=0;i<6;i++)g.tube([[.05*Math.cos(i),-.45,.05*Math.sin(i)],[.13*Math.cos(i*1.05),-.05,.13*Math.sin(i*1.05)]],v=>v>.6?.032:.014,{a:'#5B4A3A'},M,6,8)}
 
-/* ---------- PAPATYA AİLESİ ---------- */
-function gobek(g,M,R,h,n,col,sz,dome=1,kapali=0){ // fibonacci dizili minik çiçekçikler
+function gobek(g,M,R,h,n,col,sz,dome=1,kapali=0){
   g.ball([0,0,0],R*.97,{a:col[0],vein:0},mul(M,new T.Matrix4().makeScale(1,h/R,1)),18,12);
   for(let i=0;i<n;i++){const q=Math.sqrt((i+.5)/n),a=i*GA,r=q*R,y=h*Math.sqrt(Math.max(0,1-q*q*.96))*dome;const cc=typeof col[2]==='function'?col[2](q,i):[mix(col[0],col[1],q),mix(col[0],col[1],Math.min(1,q+.3))];
     const s=sz*(.8+.35*q);const N=[Math.cos(a)*q*.9,1,Math.sin(a)*q*.9];g.ball([0,0,0],s,{a:cc[0],b:cc[1],vein:0,trans:.3,gloss:.2},mul(M,alongM([Math.cos(a)*r,y,Math.sin(a)*r],N)),6,5,1.7)}}
-function halka(g,M,o,k){ // k:{n,len,wid,open,y,r,mat,...}
+function halka(g,M,o,k){
   for(let i=0;i<k.n;i++){const j=rnd(i+k.sd),j2=rnd(i*3+k.sd+7),d=cl(o*1.25-.25*rnd(i*7+k.sd));
     g.petal({len:k.len*(.93+.12*j)*lerp(.62,1,d),wid:k.wid*(.92+.16*j2),r0:k.r*lerp(k.kr||.62,1,ss(0,.6,d)),y0:k.y,open:lerp(k.kap??.62,k.open+(j-.5)*.16,d),curve:lerp(k.kc??-1.7,k.curve??.12,d)+(j2-.5)*.12,tip:(k.tip??.25)*d,cup:k.cup??.7,yaw:(i+(k.of||0))*2*PI/k.n+(j2-.5)*.09,
       seed:i+k.sd,prof:k.prof||kasik(.45,.2),ruf:(k.ruf??.01),rf:3,edge:k.edge,mat:k.mat(i,j),nu:k.nu||7,nv:k.nv||16},M)}}
@@ -69,7 +63,6 @@ function aycicegi(g,M,o,c){const p='#F8B51C',m=t=>(i,j)=>({a:mix('#D9780F',c.col
   gobek(g,M,.455*lerp(.62,1,o),.13,520,['#3A2113','#6B4423',(q,i)=>q<.36?[mix('#6E7A35','#5A4A22',q*2.4),mix('#8C9A48','#7A5A28',q*2)]:q<.74?['#2E190E','#5B3720']:['#7A4516',i%3?'#D9962B':'#A8641C']],.024);
   for(let i=0;i<16;i++)g.petal({len:.52,wid:.14,r0:lerp(.27,.3,o),y0:-.1,open:lerp(1.0,1.75,o),curve:lerp(-2.7,.1,ss(0,.7,o)),yaw:i*2*PI/16,seed:i,prof:v=>Math.pow(1-v,.8)*(.7+.6*v),mat:YESK,nu:5,nv:8},M)}
 
-/* ---------- LİLYUM / ALSTROEMERYA ---------- */
 function zambak(g,M,o,c,k={}){const w=beyaz(c.color),al=k.al;
   const pr=wd=>v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.001,.9995),al?.95:.70)),al?.85:.78)+.10*(1-v);
   for(let r=0;r<2;r++)for(let i=0;i<3;i++){const ic=r===1;const d=cl(o*1.15-.15*(ic?1:0));
@@ -82,13 +75,12 @@ function zambak(g,M,o,c,k={}){const w=beyaz(c.color),al=k.al;
     if(o>.25)g.ball([0,0,0],.036*ss(.25,.6,o)*(al?.8:1),{a:al?'#8C7A55':'#9A4A1C',b:al?'#6E6040':'#B9652A',fuzz:.5},mul(M,alongM(p1,[Math.cos(a+1.4),.25,Math.sin(a+1.4)])),7,6,2.3)}
   g.tube([[0,-.32,0],[.03,.2,.02],[.07,lerp(.3,al?.4:.66,o),.03]],.016,{a:'#C9DC8E'},M,7,12);g.ball([.07,lerp(.3,al?.4:.66,o),.03],.036,{a:w?'#8A9A5A':'#A8456B'},M,8,6,.7)}
 
-/* ---------- ORKİDE ---------- */
 function orkide(g,M,o,c){const w=beyaz(c.color),B=c.color,A=w?'#EBD6EE':mix(c.color,c.center,.4),L=mix(c.center,'#8E1F8A',.35);
   const m={a:A,b:B,vein:.55,trans:.62,gloss:.14};
-  const P=(ang,len,wid,z,pr,cup,d,mt)=>{ // yüz düzleminde açılan yaprak: eksen +Y yüzün normali
+  const P=(ang,len,wid,z,pr,cup,d,mt)=>{
     g.petal({len,wid,r0:.05,y0:z,open:lerp(.12,1.46,d),curve:lerp(.2,.10,d),tip:.22*d,cup:lerp(1.6,cup,d),yaw:ang,seed:ang*3,ruf:.02,rf:3,prof:pr,mat:mt||m,nu:16,nv:22},M)};
   const sep=oval(.72,.72),pet=v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.001,.9995),.70)),.52)*lerp(.55,1,ss(0,.35,v));
-  const Y=-PI/2; // yüzün "yukarı" yönü -Z
+  const Y=-PI/2;
   P(Y,.90,.27,-.05,sep,.5,o);P(Y+2.25,.86,.26,-.05,sep,.5,o);P(Y-2.25,.86,.26,-.05,sep,.5,o);
   P(Y+1.28,.95,.50,.0,pet,.45,o);P(Y-1.28,.95,.50,.0,pet,.45,o);
   const lm={a:'#F2C230',b:L,vein:.9,trans:.45,gloss:.25,spot:0},d=o;
@@ -97,16 +89,13 @@ function orkide(g,M,o,c){const w=beyaz(c.color),B=c.color,A=w?'#EBD6EE':mix(c.co
   for(const s of[-1,1])g.tube([[0,.10,.42],[s*.05,.16,.50],[s*.10,.24,.47]].map(p=>p.map(x=>x*d)),v=>.013*(1-v*.8),{a:L},M,5,8);
   g.ball([0,.10,-.01],.075,{a:'#FFFFFF',b:mix(c.center,'#FFFFFF',.35)},M,10,8,1.5);g.ball([0,.09,.09],.05,{a:'#F6C945',b:'#E39A1F'},M,8,6)}
 
-/* ---------- KARANFİL ---------- */
 function karanfil(g,M,o,c){const n=58,rag=(sd)=>u=>1-.10*u*u-.055*Math.abs(Math.sin(u*13+sd))-.03*Math.sin(u*3+sd*3);
   for(let i=0;i<n;i++){const q=i/(n-1),d=o*ss(-.25,.6,q*.5+o*.5);const j=rnd(i+3);
     g.petal({len:lerp(.62,.93,Math.pow(q,.7))*(.94+.12*j),wid:lerp(.26,.46,q),r0:.02,y0:-.40,open:lerp(.03,lerp(.10,.72,q),d),curve:lerp(0,lerp(.25,.95,q),d)+(j-.5)*.3*d,tip:lerp(0,lerp(.25,.55,q),d),tipP:3,cup:lerp(2.2,1.0,d),yaw:i*GA,seed:i,
       prof:v=>lerp(.10,1,Math.pow(ss(.12,.98,v),1.05)),edge:rag(i),ruf:lerp(.03,.068,d),rufP:3,rf:5.5+2*j,nu:40,nv:20,
       mat:{a:mix(c.center,'#5E1520',beyaz(c.color)?0:.12),b:mix(c.color,c.center,.38*(1-q)*rnd(i+20)),vein:.45,trans:.55,gloss:.06}},M)}
-  // boru çanak
   g.grid(18,10,(u,v)=>{const a=u*PI,r=lerp(.09,.185,ss(0,.8,v))+(v>.85?.02:0),y=-.70+.60*v+(v>.95?.05*Math.cos(a*5):0);return[r*Math.cos(a),y,r*Math.sin(a)]},{...YESK,vein:.6},M)}
 
-/* ---------- ORTANCA ---------- */
 function ortanca(g,M,o,c){const n=128;g.ball([0,-.05,0],lerp(.40,.69,ss(0,.8,o)),{a:mix(c.center,'#4D6B45',.45),b:mix(c.center,'#4D6B45',.6)},M,18,14);
   for(let i=0;i<n;i++){const y=1-(i+.5)/n*1.78,r=Math.sqrt(Math.max(0,1-y*y)),a=i*GA,D=[r*Math.cos(a),y,r*Math.sin(a)];
     const d=cl(o*1.5-.5*rnd(i+5)-.12*(1-y)*.5),R=lerp(.44,.80,ss(0,.8,o))*(1+.075*(rnd(i)-.5)*2),s=.232*lerp(.52,1,d)*(.9+.2*rnd(i+9)),N=alongM(D.map((x,k)=>x*R-(k===1?.05:0)),[D[0]+(rnd(i+1)-.5)*.35,D[1]+(rnd(i+2)-.5)*.35,D[2]+(rnd(i+3)-.5)*.35],s,rnd(i+7)*6);
@@ -114,13 +103,11 @@ function ortanca(g,M,o,c){const n=128;g.ball([0,-.05,0],lerp(.40,.69,ss(0,.8,o))
     for(let k=0;k<4;k++)g.petal({len:.98,wid:.50,r0:.03,y0:0,open:lerp(.35,1.14,d),curve:lerp(-.6,.34,d),tip:.3*d,cup:.6,yaw:k*PI/2,seed:i+k*.3,ruf:.03,prof:v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.001,.999),.72)),.62),mat:{a:mix(col,mix(c.center,'#FFFFFF',.35),.5),b:t,vein:.55,trans:.6,gloss:.1},nu:8,nv:10},mul(M,N));
     g.ball([0,.08,0],.12,{a:mix(c.center,'#F5F0D0',.55)},mul(M,N),6,5)}}
 
-/* ---------- PAMUK ---------- */
 function koza(g,M,o,sd){const d=o;
   for(let i=0;i<5;i++){const a=i*2*PI/5+.4;g.petal({len:.62,wid:.20,r0:.03,y0:-.36,open:lerp(.25,1.05,d),curve:lerp(-.9,.05,d),tip:.5*d,cup:1.0,yaw:a+PI/5,seed:i+sd,prof:v=>Math.pow(1-v,.65)*(.75+.7*v)+.01,mat:{a:'#6B4A2E',b:'#A9794A',vein:1.1,trans:.12,gloss:.2},nu:7,nv:12},M)}
   if(d>.02)for(let i=0;i<5;i++){const a=i*2*PI/5+.4,e=ss(0,1,d),r=.225*e;g.ball([Math.cos(a)*r,-.03+.05*e,Math.sin(a)*r],lerp(.05,.285,e),{a:'#F6F1E8',b:'#FFFFFF',fuzz:.62,trans:.75,gloss:0},M,30,24,1.08,(x,y,z)=>{const k=sd*3+i*5;return 1+.055*Math.sin(x*7+k)*Math.sin(y*6+k*2)+.04*Math.sin(z*11+k)*Math.sin(x*13+y*9)+.018*Math.sin(x*27+k)*Math.sin(z*25)*Math.sin(y*23)})}
   if(d>.02)g.ball([0,.13*d,0],.20*ss(0,1,d),{a:'#F6F1E8',b:'#FFFFFF',fuzz:.62,trans:.75,gloss:0},M,26,20,1,(x,y,z)=>1+.06*Math.sin(x*8+sd)*Math.sin(y*7)+.04*Math.sin(z*13))}
 
-/* ---------- LAVANTA başağı: M tabanı, +Y yönünde ---------- */
 function basak(g,M,o,c,sd,H=1.25){const rows=12;g.tube([[0,-.15,0],[.01,H*.5,0],[0,H,0]],.013,{a:'#7C9A6C'},M,6,10);
   for(let j=0;j<rows;j++){const q=j/(rows-1),y=.04+(H-.05)*Math.pow(q,.93)+(j<2?-.06*(2-j):0),n=q>.92?3:6,d=cl(o*1.7-.7*q);
     for(let i=0;i<n;i++){const a=i*2*PI/n+j*.45+rnd(i+j*7+sd)*.3,e=lerp(.55,1.12,rnd(i*3+j+sd)*.4+.3),s=lerp(.062,.042,q)*lerp(.6,1.1,d)*(1+.25*rnd(i+j*3))*lerp(.3,1,cl(H/1.0));
@@ -128,13 +115,10 @@ function basak(g,M,o,c,sd,H=1.25){const rows=12;g.tube([[0,-.15,0],[.01,H*.5,0],
       g.ball([0,.9,0],.62,{a:mix(c.center,'#5E4A86',.55),b:mix(c.center,c.color,.35),vein:.3,fuzz:.25,trans:.3},mul(M,m),7,6,1.75);
       if(d>.35){const t=ss(.35,1,d);for(let k=0;k<4;k++)g.petal({len:.80*t,wid:.34*t,r0:.12,y0:1.75,open:lerp(.2,1.0,t),curve:.5,cup:.5,yaw:k*PI/2,seed:k,prof:oval(.7,.55),mat:{a:mix(c.center,'#6B4FB0',.35),b:mix(c.color,c.center,rnd(i+k)*.5),vein:.2,trans:.6},nu:4,nv:5},mul(M,m))}}}}
 
-/* ---------- YAPRAK ve SAP ---------- */
 const yaprakP=v=>Math.pow(Math.sin(PI*Math.pow(cl(v,.001,.999),.72)),.95);
 function yaprak(g,p,yaw,d,k={}){if(d<.02)return;g.petal({len:(k.len||.8)*lerp(.25,1,d),wid:(k.wid||.2)*lerp(.25,1,d),open:lerp(.12,k.open||.85,d),curve:lerp(0,k.curve??.65,d),tip:k.tip??.2,cup:lerp(2.2,k.cup||.75,d),fold:.12,ruf:k.ruf??.02,rf:4,yaw,seed:yaw,prof:k.prof||yaprakP,nu:12,nv:26,mat:k.mat||{...YES}},mat4(p))}
 const sapEg=(tip,taban=-2.15,kav=.12)=>[[.05,taban,0],[kav,lerp(taban,tip[1],.45),-.04],[kav*.5,lerp(taban,tip[1],.8),-.03],[tip[0],tip[1],tip[2]]];
 
-/* ---------- TÜR AYARLARI ---------- */
-// eg: başın kameraya eğimi, s: baş ölçeği, alt: baş merkezinin altındaki sap payı
 export const TUR={
   rose:{f:gul,eg:.60,s:1.22,dy:.60,hs:1.30,heg:.84}, peony:{f:sakayik,eg:.62,s:1.24,dy:.52,hs:1.30,heg:.86},
   tulip:{f:lale,eg:.20,s:1.12,dy:.42,hs:1.12,heg:.42}, daisy:{f:papatya,eg:1.02,s:1.08,dy:.0,hs:1.16,heg:1.12},
@@ -168,7 +152,7 @@ function sahne0(c,t,bas){
     for(const[x,y,z,s]of[[.62,-.72,.0,.12],[.72,-1.0,.0,.095]]){const k=ss(.3,.8,t);if(k>.05){const p=[x*k,y,z];g.tube([nk(.62-(y<-.8?.12:0)),[x*.5*k,y-.05,z],p],.018,SAP,null,6,10);g.ball(p,s*k,{a:'#CFE0B0',b:mix(c.color,'#E8D5EE',.4)},null,12,10,1.25)}}}
   else if(ys==='carn'){for(const[v,y,l]of[[.22,.4,.75],[.23,3.5,.75],[.48,.0,.6],[.49,3.1,.6]])yaprak(g,nk(v),y,ly(.1+v*.4,1),{len:l,wid:.045,open:.5,curve:1.1,cup:1.2,mat:{a:'#5D8A6A',b:'#93B596',vein:.4,trans:.4,gloss:.25}})}
   else if(ys==='ball'){for(const[v,y,l]of[[.36,.35,.98],[.38,2.8,.98],[.40,1.55,.7]])yaprak(g,nk(v),y,ly(.1+v*.3,1),{len:l,wid:.33,open:.95,curve:.6,ruf:.03,prof:v=>yaprakP(v)*(1+.03*Math.sin(v*60))})}
-  else{ // gül, şakayık: üçlü bileşik yaprak
+  else{
     for(const[v,y,l]of[[.26,.38,.74],[.42,2.78,.74],[.56,.1,.46]]){const d=ly(.1+v*.4,1),p=nk(v);if(d<.02)continue;const D=[Math.cos(y),.55,Math.sin(y)],e=.30*d*l/.74,q=[p[0]+D[0]*e,p[1]+D[1]*e,p[2]+D[2]*e];g.tube([p,q],.016,SAP,null,6,6);
       const pr=v=>yaprakP(v)*(1+(ys!=='peony'?.045*Math.sin(v*75):0));
       yaprak(g,q,y,d,{len:l,wid:l*.31,open:1.0,curve:.55,prof:pr});for(const s of[-1,1])yaprak(g,[lerp(p[0],q[0],.7),lerp(p[1],q[1],.7),lerp(p[2],q[2],.7)],y+s*1.15,d,{len:l*.68,wid:l*.21,open:1.05,curve:.5,prof:pr})}}
@@ -202,34 +186,28 @@ function pamuk(g,c,t,bas){const tb=bas?-1.2:-2.05,u=ss(0,.58,t),D={a:'#6B4C33',b
   if(!bas)for(const[y,l]of[[.4,.62],[2.75,.62]])yaprak(g,[0,-1.25,0],y,ss(.12,.55,t),{len:l,wid:.17,open:.9,curve:.6,mat:{a:'#7A7B45',b:'#A8A266',vein:.9,trans:.35,gloss:.15}});
   return{g,view:bas?{at:[0,-.02,0],half:1.24,el:.22}:{at:[0,-.42,0],half:1.52,el:.24}}}
 
-/* ---------- AMBALAJ: 1 birim = önizlemede 100 piksel, tam karşıdan ---------- */
 const KG={at:[0,0,0],half:1.7,el:.0,onIsik:1,exp:.66},DUG=-.98;
-function kagit(g,az,yar,ust,R1,mat,k={}){ // az: orta açı (0=öne bakan), yar: yarım açı, ust(u): üst kenar yüksekliği
+function kagit(g,az,yar,ust,R1,mat,k={}){
   g.grid(64,44,(u,v)=>{const a=az+u*yar,q=v,Y=lerp(DUG,ust(u),q);const op=Math.pow(q,.82);
     let r=lerp(k.r0||.12,R1,op)+(k.kat||.022)*Math.sin(u*(k.f||9)+(k.s||0))*ss(.05,.6,q)+.012*Math.sin(u*23+(k.s||0)*3)*q;
     r+=(k.kiv||0)*Math.pow(q,7)+(k.dz||0);r-=.05*Math.pow(q,3)*Math.cos(u*PI*1.5+(k.s||0));
     return[Math.sin(a)*r,Y+.02*Math.sin(u*14+(k.s||0))*q*q,Math.cos(a)*r*.62]},{vein:0,trans:.42,gloss:.10,...mat})}
 function etek(g,az,yar,mat,s){g.grid(40,16,(u,v)=>{const a=az+u*yar,r=lerp(.11,.40+.05*Math.sin(u*5+s),Math.pow(v,1.2))+.028*Math.sin(u*13+s)*v;return[Math.sin(a)*r,DUG-.02-v*(.50+.05*Math.cos(u*4+s)),Math.cos(a)*r*.7]},{vein:0,trans:.4,gloss:.1,...mat})}
 function serit(g,c,w,yon,mat,n=60){g.grid(8,n,(u,v)=>{const p=c(v),W=w(v),d=yon(v);const k=.022*(1-u*u);return[p[0]+d[0]*u*W,p[1]+d[1]*u*W,p[2]+d[2]*u*W+k]},{vein:0,trans:.18,gloss:.85,...mat})}
-// saten fiyonk. R: sarılan yerin yarıçapı, uz: uçların boyu, on: uçların öne gelmesi
 function fiyonk(g,rb,R,uz,on=0){const kr=mix(rb,'#000000',.10),H=mix(rb,'#FFFFFF',.16),Y=DUG+.01,Z=R*.86+.05;
   const M={a:rb,b:H,vein:0,trans:.22,gloss:.75},UC={a:kr,b:rb,vein:0,trans:.22,gloss:.7};
-  // boyna sarılan bant: ince kıvrımlı
   g.grid(64,20,(u,v)=>{const a=u*PI,r=R+.012+.010*Math.sin(v*PI*5+Math.sin(a)*1.5)+.010*Math.sin(v*PI);return[Math.sin(a)*r*1.12,DUG+.01+(v-.5)*.13+.018*Math.cos(a)*-1,Math.cos(a)*r*.86]},M);
   for(const s of[-1,1]){const eg=s<0?.30:.22,L=s<0?.60:.57,ca=Math.cos(eg),sa=Math.sin(eg);
-    // halka: düğümden yukarı açılır, dışta yumuşakça döner, alttan geri gelir
     g.grid(22,96,(u,v)=>{const q=Math.sin(v*PI),x=L*Math.pow(q,.92),y=.155*Math.sin(v*2*PI)*Math.pow(q,.55),W=lerp(.045,.150,Math.pow(q,.75));
       const kv=(1-ss(.25,.85,q)),kiv=(.020*Math.sin(u*8+1)+.012*Math.sin(u*15+s))*kv+.010*Math.sin(u*5+v*9)*q;
       const X=x+u*W*-.34*Math.cos(v*PI),yy=y+u*W*.80+kiv*.6,z=.10*Math.cos(v*PI)*(.3+q)+u*W*-.55+kiv+.05*q;
       return[s*(X*ca-yy*sa),Y+X*sa+yy*ca,Z+z]},M);
-    // uç: kıvrılarak sarkar, ucu çatal kesik
     const B=(s<0?.66:.58)*uz;g.grid(16,60,(u,v)=>{const t=v*(1-.13*(1-Math.abs(u))),W=lerp(.035,.088,ss(0,.35,t)),a=.55*Math.sin(t*5.2+(s<0?.2:1.1));
       const x=.02+.30*Math.pow(t,.9)+.045*Math.sin(t*6.5+(s<0?0:.8)),k=.012*Math.sin(u*7)*(1-ss(0,.5,t));
       return[s*(x+u*W*Math.cos(a)*.95),Y-.03-B*t+u*W*.30,Z+.02+on*t+.05*Math.sin(t*6+s)+u*W*Math.sin(a)+k]},UC)}
-  // düğüm: dikey kıvrımlı küçük sarım
   g.ball([0,Y,Z+.06],.078,{a:rb,b:H,gloss:.75,trans:.15},null,40,24,1.12,(x,y,z)=>1+.045*Math.sin(x*11+y*2)*(1-y*y))}
 function ambalaj(g,c,on){const w=c.color,rb=c.center,ac=mix(w,'#FFFFFF',.35),ko=mix(w,rb,.10);
-  if(!on){ // arka kâğıtlar + içteki ince tül kâğıt
+  if(!on){
     const siv=(t,d)=>u=>t-d*Math.pow(Math.abs(u),1.5)+.05*Math.sin(u*11);
     kagit(g,PI-.62,.95,siv(.66,.36),1.20,{a:mix(ko,'#000000',.05),b:w},{s:1,f:7});
     kagit(g,PI+.62,.95,siv(.64,.36),1.22,{a:mix(ko,'#000000',.05),b:w},{s:4,f:7,dz:-.02});
@@ -241,7 +219,6 @@ function ambalaj(g,c,on){const w=c.color,rb=c.center,ac=mix(w,'#FFFFFF',.35),ko=
     kagit(g,.80,1.10,u=>lerp(-.52,.12,ss(-1,1,u))+.03*Math.sin(u*8+1),1.01,{a:ko,b:ac},{s:6,f:6,kiv:.06,dz:.035});
     fiyonk(g,rb,.155,1,.34)}
   return{g,view:KG}}
-/* ---------- ARA YEŞİLLİK (tabanı görüntünün alt ortasında) ---------- */
 function dal(g,c,t,tur){const tb=-1.62;const e=g.tube([[0,tb,0],[.05,-.6,.03],[-.03,.3,0],[.04,1.14,.04]],v=>.030*(1-.6*v),tur==='_dal1'?SAP:{a:'#8A7A63',b:'#9DAE8E'},null,8,24);
   if(tur==='_dal1'){for(let j=0;j<19;j++){const v=lerp(.30,1,j/18),p=e.getPoint(v),T1=e.getTangent(v),s=j%2?1:-1;const M=mul(alongM([p.x,p.y,p.z],[T1.x,T1.y,T1.z],1,s>0?0:PI),new T.Matrix4().makeRotationX(s*(-1.0+.4*(rnd(j)-.5))));
       const l=lerp(.62,.36,v)*(.9+.2*rnd(j+3));if(j===18)g.petal({len:.42,wid:.10,open:.1,curve:.3,cup:.7,prof:yaprakP,mat:YES,nu:8,nv:16},alongM([p.x,p.y,p.z],[T1.x,T1.y,T1.z]));else
